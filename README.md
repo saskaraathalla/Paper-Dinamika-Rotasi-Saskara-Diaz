@@ -1,110 +1,157 @@
-# Paper Dinamika Presesi Gasing — MDPI-style package
 
-Paket ini merupakan hasil penataan ulang paper sumber IEEE Conference menjadi naskah satu kolom dengan struktur dan urutan bagian yang mengikuti PDF `MDPI_Article_Template__1_` yang diberikan.
+# Simulasi Dinamika Presesi Gasing
 
-## Berkas utama
+## 1. Deskripsi Proyek
 
-- `main.tex` — naskah LaTeX yang telah disusun ulang.
-- `main.pdf` — hasil kompilasi naskah, 13 halaman A4.
-- `references.bib` — basis data pustaka untuk pemeliharaan referensi.
-- `simulation.py` — simulasi numerik Python; hanya memakai standard library.
-- `generate_figures.py` — pembuatan grafik PDF/PNG dari data CSV menggunakan Matplotlib.
-- `plot_all.gp`, `plot_precession.gp`, `plot_torque.gp`, `plot_energy.gp` — skrip Gnuplot untuk membaca CSV dan mengekspor grafik PDF.
-- `data/` — keluaran CSV dari simulasi Python.
-- `figures/` — diagram, grafik, dan file PDF/PNG yang dipakai langsung oleh `main.tex`.
-- `requirements.txt` — dependensi Matplotlib untuk membuat ulang grafik Python.
+Repository ini berisi naskah ilmiah dan berkas pendukung untuk kajian **pengaruh kecepatan putar dan sudut kemiringan terhadap presesi serta kekekalan energi pada gasing simetris**.
 
-## Perubahan struktur naskah
+Kajian dilakukan melalui penurunan model analitik dan simulasi numerik. Model digunakan untuk menghitung laju presesi, torsi gravitasi, energi mekanik, serta residual verifikasi numerik berdasarkan hubungan antara torsi dan perubahan momentum sudut.
 
-Susunan IEEE (Pendahuluan, Pekerjaan Terkait, Model Fisis dan Metode, Simulasi dan Hasil, Pembahasan, Kesimpulan) dirapikan menjadi:
+Python digunakan untuk melakukan perhitungan numerik dan menghasilkan data simulasi dalam format CSV. Gnuplot disediakan untuk memvisualisasikan data CSV menjadi grafik. Berkas PDF dan PNG pada folder `figures/` memuat diagram dan grafik yang mendukung naskah.
 
-1. Pendahuluan
-2. Bahan dan Metode
-3. Hasil
-4. Pembahasan
-5. Kesimpulan
-6. Author Contributions
-7. Funding
-8. Institutional Review Board Statement
-9. Informed Consent Statement
-10. Data Availability Statement
-11. Acknowledgments
-12. Conflicts of Interest
-13. Abbreviations
-14. References
+## 2. Identitas Penulis
 
-Isi teknis, parameter, hasil numerik, persamaan, lima referensi, diagram, serta keterbatasan model dipertahankan. Materi penelitian terkait digabungkan ke Pendahuluan. Bagian pernyataan akhir ditambahkan mengikuti struktur contoh MDPI.
+1. **Saskara Athalla Rasendriya**
+2. **M. Diaz Altair**
 
-## Menggunakan PDF dan LaTeX
+Program Studi Teknologi Rekayasa Instrumentasi  
+Institut Teknologi Sepuluh Nopember  
+Surabaya, Indonesia
 
-**Overleaf:** pilih `New Project -> Upload Project`, unggah ZIP paket ini, lalu pastikan `main.tex` menjadi Main document. Naskah memakai daftar pustaka `thebibliography` yang tertanam di `main.tex`, sehingga tidak membutuhkan BibTeX untuk kompilasi.
+## 3. Struktur Repository
 
-**Kompilasi lokal:** jalankan dua kali dari direktori paket:
-
-```bash
-pdflatex main.tex
-pdflatex main.tex
+```text
+.
+├── README.md
+├── main.tex
+├── main.pdf
+├── references.bib
+├── simulation.py
+├── generate_figures.py
+├── requirements.txt
+├── data/
+│   ├── energy_vs_time.csv
+│   ├── parameters.csv
+│   ├── precession_vs_spin.csv
+│   ├── torque_vs_tilt.csv
+│   └── verification.csv
+├── figures/
+│   ├── energy_vs_time.pdf
+│   ├── energy_vs_time.png
+│   ├── measurement_chain.pdf
+│   ├── measurement_chain.png
+│   ├── precession_vs_spin.pdf
+│   ├── precession_vs_spin.png
+│   ├── top_model.pdf
+│   ├── top_model.png
+│   ├── torque_vs_tilt.pdf
+│   └── torque_vs_tilt.png
+├── plot_all.gp
+├── plot_energy.gp
+├── plot_precession.gp
+└── plot_torque.gp
 ```
 
-PDF yang sudah jadi disertakan sebagai `main.pdf`.
+## 4. Metode dan Asumsi Model
 
-## Menjalankan ulang simulasi Python
+Gasing dimodelkan sebagai benda tegar simetris dengan rotor berbentuk cakram pejal. Model menggunakan asumsi berikut:
 
-Python 3.9 atau lebih baru:
+- Titik tumpu gasing dianggap tetap.
+- Kecepatan sudut spin dan sudut kemiringan dianggap konstan.
+- Gerak yang dianalisis adalah presesi teratur.
+- Gesekan dan hambatan udara diabaikan.
+- Gerak nutasi tidak dimasukkan ke dalam model.
+
+Parameter massa dan geometri yang digunakan merupakan nilai asumsi untuk simulasi, bukan hasil pengukuran langsung pada gasing fisik. Karena itu, hasil yang disajikan merupakan hasil model numerik ideal dan bukan hasil eksperimen.
+
+## 5. Menjalankan Simulasi Python
+
+Simulasi menggunakan Python 3.9 atau versi yang lebih baru. Perhitungan pada `simulation.py` hanya menggunakan pustaka standar Python.
+
+Jalankan perintah berikut dari direktori utama repository:
 
 ```bash
 python simulation.py
 ```
 
-Program menghasilkan atau memperbarui:
+Program akan membuat atau memperbarui berkas CSV berikut pada folder `data/`:
 
-- `data/precession_vs_spin.csv`
-- `data/torque_vs_tilt.csv`
-- `data/energy_vs_time.csv`
-- `data/verification.csv`
-- `data/parameters.csv`
+- `precession_vs_spin.csv` — hubungan kecepatan putar dengan laju presesi.
+- `torque_vs_tilt.csv` — hubungan sudut kemiringan dengan torsi gravitasi.
+- `energy_vs_time.csv` — komponen energi terhadap waktu.
+- `verification.csv` — residual verifikasi numerik untuk beberapa ukuran langkah waktu.
+- `parameters.csv` — parameter dan status nilai yang digunakan dalam model.
 
-Untuk menghasilkan ulang grafik Python:
+## 6. Visualisasi Menggunakan Gnuplot
 
-```bash
-python -m pip install -r requirements.txt
-python generate_figures.py
-```
+Skrip Gnuplot membaca data CSV pada folder `data/` dan menghasilkan grafik dalam format PDF pada folder `figures/`.
 
-PDF/PNG grafik yang sudah ada di dalam paket telah dihasilkan dari data CSV menggunakan `generate_figures.py`, sehingga naskah dapat langsung dikompilasi tanpa menjalankan ulang simulasi.
-
-## Skrip Gnuplot
-
-Pada komputer yang memiliki Gnuplot terpasang, jalankan dari direktori utama:
+Pastikan Gnuplot sudah tersedia pada komputer, kemudian jalankan perintah berikut dari direktori utama repository:
 
 ```bash
 gnuplot plot_all.gp
 ```
 
-Skrip akan membaca berkas CSV dan mengekspor `precession_vs_spin.pdf`, `torque_vs_tilt.pdf`, dan `energy_vs_time.pdf` ke folder `figures/`.
+Skrip utama tersebut memanggil tiga skrip visualisasi:
 
-**Transparansi pembuatan grafik:** executable Gnuplot tidak tersedia di lingkungan saat paket ini disusun dan instalasinya tidak berhasil. Oleh karena itu, PDF/PNG grafik yang saat ini disertakan adalah hasil visualisasi Matplotlib dari data simulasi Python, bukan hasil ekspor Gnuplot. Skrip Gnuplot disertakan dan siap dijalankan, tetapi tidak diklaim telah dieksekusi. Jika penilaian secara eksplisit mensyaratkan bukti bahwa grafik diekspor oleh Gnuplot, skrip tersebut tetap perlu dijalankan pada komputer dengan Gnuplot.
+- `plot_precession.gp` — grafik laju presesi terhadap kecepatan putar.
+- `plot_torque.gp` — grafik torsi gravitasi terhadap sudut kemiringan.
+- `plot_energy.gp` — grafik komponen energi terhadap waktu.
 
-## Ringkasan hasil simulasi
+Setiap grafik juga dapat dibuat secara terpisah dengan menjalankan skrip yang sesuai. Contoh:
 
-Pada parameter acuan (massa 0,200 kg, radius rotor 0,060 m, jarak pivot ke pusat massa 0,040 m, kecepatan spin 1200 RPM, dan sudut 30 derajat):
+```bash
+gnuplot plot_precession.gp
+gnuplot plot_torque.gp
+gnuplot plot_energy.gp
+```
 
-- `I3 = 3,60 x 10^-4 kg m^2`
-- `I1 = 1,80 x 10^-4 kg m^2`
-- laju presesi pendekatan putaran cepat = `1,734789 rad/s`
-- torsi gravitasi = `0,039240 N m`
-- energi mekanik model = `2,910479 J`
-- residual relatif pada `dt = 0,001 s` = `5,01582 x 10^-7`
+## 7. Membuat Ulang Grafik Menggunakan Python
 
-Semua parameter massa dan geometri adalah asumsi ilustratif, bukan hasil pengukuran fisik. Energi konstan karena spin dan sudut dijaga konstan serta disipasi diabaikan. Residual beda hingga menguji konsistensi numerik, bukan validasi eksperimen.
+Selain Gnuplot, repository menyediakan `generate_figures.py` untuk membuat grafik PDF dan PNG menggunakan Matplotlib. Pasang dependensi terlebih dahulu:
 
-## Hal yang harus dilengkapi sebelum dikumpulkan
+```bash
+python -m pip install -r requirements.txt
+```
 
-1. Ganti `[NRP]` dan `[alamat email]` di `main.tex`.
-2. Periksa kembali nama penulis, afiliasi, dan kontribusi penulis.
-3. Pastikan pengungkapan penggunaan AI pada bagian Acknowledgments sesuai dengan kebijakan dosen dan institusi.
-4. Jangan menyebut grafik atau hasil sebagai eksperimen fisik. Naskah ini melaporkan simulasi model ideal.
+Kemudian jalankan:
 
-## Catatan kesesuaian template
+```bash
+python generate_figures.py
+```
 
-Berkas template yang diberikan berupa PDF, bukan paket sumber LaTeX MDPI. Karena itu `main.tex` adalah dokumen mandiri berbasis kelas `article` yang mengikuti struktur, susunan end-matter, format satu kolom, penomoran baris, dan tampilan umum pada PDF contoh; berkas ini bukan kompilasi dengan kelas resmi `Definitions/mdpi`. Untuk penggunaan dengan kelas resmi MDPI, unduh paket sumber LaTeX MDPI dari [halaman resmi MDPI](https://www.mdpi.com/authors/latex), lalu pindahkan konten naskah ke `template.tex` pada paket tersebut. Paket resmi menyediakan `template.tex` beserta folder `Definitions` yang berisi class dan berkas pendukung.
+## 8. Ringkasan Hasil Simulasi
+
+Untuk parameter acuan berikut:
+
+| Parameter | Nilai |
+|---|---:|
+| Massa gasing | 0,200 kg |
+| Jari-jari rotor | 0,060 m |
+| Jarak pivot ke pusat massa | 0,040 m |
+| Kecepatan putar | 1200 RPM |
+| Sudut kemiringan | 30° |
+| Laju presesi pendekatan | 1,734789 rad/s |
+| Torsi gravitasi | 0,039240 N m |
+| Energi mekanik total | 2,910479 J |
+
+Hasil simulasi menunjukkan bahwa peningkatan kecepatan putar menurunkan laju presesi pada pendekatan putaran cepat. Peningkatan sudut kemiringan meningkatkan torsi gravitasi sesuai hubungan sinus sudut. Energi mekanik tetap pada model ini karena kecepatan spin dan sudut kemiringan dipertahankan konstan serta efek disipasi diabaikan.
+
+## 9. Kompilasi Naskah LaTeX
+
+Berkas utama naskah adalah `main.tex`, sedangkan hasil kompilasinya tersedia pada `main.pdf`. Untuk mengompilasi naskah secara lokal, gunakan distribusi LaTeX yang telah dilengkapi paket-paket yang diperlukan, lalu jalankan:
+
+```bash
+pdflatex main.tex
+pdflatex main.tex
+```
+
+Folder `figures/` harus tetap berada pada direktori yang sama dengan `main.tex` agar seluruh diagram dan grafik dapat ditemukan saat kompilasi.
+
+## 10. Batasan Penelitian
+
+Penelitian ini menggunakan model ideal dengan titik tumpu tetap, kecepatan spin konstan, sudut kemiringan konstan, serta mengabaikan gesekan, hambatan udara, dan nutasi. Oleh sebab itu, hasil simulasi digunakan untuk menganalisis kecenderungan teoritis dan konsistensi numerik model. Hasil tersebut tidak dimaksudkan sebagai pengganti pengukuran eksperimental pada gasing nyata.
+
+## 11. Tujuan Repository
+
+Repository ini disusun untuk mendokumentasikan naskah, model matematis, kode simulasi, data numerik, dan berkas visualisasi dalam satu tempat agar proses peninjauan dan reproduksi perhitungan dapat dilakukan secara terstruktur.

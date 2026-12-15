@@ -1,0 +1,3 @@
+# simulation.py uses only the Python standard library.
+# The following are optional and only needed to regenerate preview figures locally.
+matplotlib>=3.7

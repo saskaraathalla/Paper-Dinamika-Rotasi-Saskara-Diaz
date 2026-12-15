@@ -1,0 +1,433 @@
+\documentclass[12pt,a4paper]{article}
+
+% Standalone, MDPI-style single-column manuscript layout based on the supplied PDF.
+% The official MDPI class file was not included in the supplied materials.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[a4paper,left=25mm,right=25mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage[switch]{lineno}
+\usepackage{enumitem}
+\usepackage{setspace}
+
+\graphicspath{{figures/}}
+\sisetup{output-decimal-marker={,},per-mode=symbol}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.15}
+\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Article}
+\fancyhead[R]{\small Simulasi Dinamika Presesi Gasing}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+\setstretch{1.12}
+\setcounter{secnumdepth}{3}
+
+\newcommand{\keywords}[1]{\par\vspace{0.6em}\noindent\textbf{Keywords:} #1\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{https://doi.org/#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{flushleft}
+{\large\textit{Article}}\\[5pt]
+{\LARGE\bfseries Pengaruh Kecepatan Putar dan Sudut Miring terhadap Presesi dan Kekekalan Energi Gasing: Simulasi Python dengan Verifikasi Analitik\par}
+\vspace{10pt}
+{\large Saskara Athalla Rasendriya\textsuperscript{1,*}, M. Diaz Altair\textsuperscript{1}\par}
+\vspace{4pt}
+\small
+\textsuperscript{1} Program Studi Teknologi Rekayasa Instrumentasi, Institut Teknologi Sepuluh Nopember, Surabaya, Indonesia.\\
+Saskara Athalla Rasendriya; NRP: 2042261058; email: \href{mailto:2042261058@student.its.ac.id}{2042261058@student.its.ac.id}.\\
+M. Diaz Altair; NRP: 2042261098; email: \href{mailto:2042261098@student.its.ac.id}{2042261098@student.its.ac.id}.\\
+\textsuperscript{*} Correspondence: 2042261058@student.its.ac.id
+\end{flushleft}
+
+\vspace{8pt}
+\linenumbers
+\begin{abstract}
+Penelitian ini mengkaji pengaruh kecepatan putar dan sudut kemiringan terhadap laju presesi, torsi gravitasi, serta energi mekanik gasing simetris. Gasing dimodelkan sebagai rotor cakram pejal dengan titik tumpu tetap, kecepatan spin dan sudut konstan, serta tanpa gesekan, hambatan udara, dan nutasi. Laju presesi dihitung menggunakan pendekatan putaran cepat yang diturunkan dari hubungan torsi dan laju perubahan momentum sudut, kemudian dibandingkan dengan akar lambat persamaan presesi mantap yang mempertahankan momen inersia transversal. Simulasi Python dilakukan pada rentang 900--1800 RPM dan sudut 15--60 derajat. Pada kondisi acuan 1200 RPM dan 30 derajat, laju presesi pendekatan adalah 1,7348 rad/s, torsi gravitasi 0,03924 N m, dan energi mekanik 2,91048 J. Peningkatan kecepatan putar menurunkan laju presesi, sedangkan peningkatan sudut menaikkan torsi gravitasi sesuai fungsi sinus. Energi mekanik tetap selama simulasi karena seluruh variabel keadaan dipertahankan konstan. Verifikasi beda hingga pusat menunjukkan penurunan residual mendekati orde dua ketika langkah waktu diperkecil. Hasil ini merupakan prediksi model ideal dan pemeriksaan konsistensi numerik, bukan validasi eksperimental terhadap gasing nyata.
+\end{abstract}
+
+\keywords{Dinamika rotasi; gasing simetris; presesi; momentum sudut; simulasi Python; Gnuplot}
+
+\vspace{4pt}\hrule\vspace{8pt}
+
+\section{Pendahuluan}
+Gasing merupakan contoh benda tegar yang memperlihatkan hubungan antara torsi, momentum sudut, dan gerak rotasi. Ketika sumbu gasing dimiringkan, gaya gravitasi yang bekerja pada pusat massa menghasilkan torsi terhadap titik tumpu. Pada gasing yang berputar cepat, sumbu simetrinya tidak langsung jatuh mengikuti arah gravitasi, tetapi bergerak mengitari sumbu vertikal. Gerakan ini disebut presesi. Gasing nyata dapat menunjukkan gerak tambahan berupa nutasi, penurunan kecepatan putar, serta perubahan sudut akibat efek yang tidak dicakup dalam model ideal.
+
+Penelitian dinamika gasing menunjukkan bahwa presesi dapat dikaji melalui model benda tegar yang lebih lengkap. Sheheitli dan Touma menganalisis gasing yang dipengaruhi rotasi meja putar serta membahas keterkaitannya dengan kasus gasing klasik \cite{sheheitli2018}. Provatidis merumuskan gerak roda berputar dengan presesi paksa dan menyertakan simulasi komputer, meskipun sistemnya menggunakan titik tumpu yang digerakkan \cite{provatidis2013}. Braams mengkaji pengaruh gesekan terhadap gerak gasing, sehingga memperlihatkan mengapa model tanpa disipasi memiliki batas penerapan \cite{braams1952}. Dari sisi instrumentasi, Guner dan Dasdemir serta Valles \textit{et al.} membahas kalibrasi sensor giroskop/IMU dan sumber kesalahan pengukuran laju sudut \cite{guner2023,valles2023}.
+
+Perbandingan ringkas penelitian terkait disajikan pada Tabel~\ref{tab:related}. Penelitian terdahulu mencakup dinamika benda tegar, presesi paksa, gesekan, dan kalibrasi sensor; sedangkan penelitian ini memusatkan pembahasan pada pengaruh kecepatan putar dan sudut kemiringan dalam model presesi teratur dengan pivot tetap.
+
+\begin{table}[htbp]
+\caption{Perbandingan penelitian terkait.}
+\label{tab:related}
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}p{0.22\textwidth}p{0.27\textwidth}Y@{}}
+\toprule
+\textbf{Referensi} & \textbf{Pendekatan} & \textbf{Fokus utama} & \textbf{Hubungan dengan penelitian ini}\\
+\midrule
+Sheheitli dan Touma \cite{sheheitli2018} & Persamaan gerak benda tegar dan analisis kestabilan & Presesi gasing pada sistem meja putar dan kasus gasing klasik & Acuan dinamika gasing; model ini membatasi kasus pada pivot tetap dan presesi teratur.\\
+Provatidis \cite{provatidis2013} & Formulasi analitik dan simulasi komputer & Presesi paksa pada roda berputar dengan pivot bergerak & Pembanding model yang lebih lengkap; penelitian ini memakai pivot tetap.\\
+Braams \cite{braams1952} & Analisis teoritis efek gesekan & Pengaruh gesekan pada gerak gasing & Mendukung pembahasan keterbatasan asumsi tanpa disipasi.\\
+Guner dan Dasdemir \cite{guner2023} & Kalibrasi mandiri IMU & Bias, faktor skala, dan kesalahan pemasangan sensor inersial & Acuan umum untuk akurasi pengukuran sudut dan laju sudut.\\
+Valles \textit{et al.} \cite{valles2023} & Kalibrasi giroskop MEMS & Kalibrasi sensor laju sudut dengan manipulator robot & Mendukung pembahasan kalibrasi instrumen dan ketidakpastian pengukuran.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Model dinamika lengkap penting untuk merepresentasikan gasing nyata, tetapi dapat melibatkan beberapa persamaan diferensial dan variabel keadaan. Untuk menghubungkan teori, kode, dan grafik secara terukur, model yang lebih ringkas digunakan agar pengaruh setiap parameter dapat ditelusuri. Pertanyaan penelitian yang dikaji adalah: (1) bagaimana perubahan kecepatan putar memengaruhi laju presesi; (2) bagaimana sudut kemiringan memengaruhi torsi gravitasi dan laju presesi; serta (3) bagaimana energi mekanik berubah selama presesi pada model ideal. Kontribusi penelitian meliputi penurunan model sederhana gasing simetris, implementasi perhitungan menggunakan Python, ekspor data CSV, penyediaan skrip visualisasi Gnuplot, dan verifikasi hubungan $d\mathbf{L}/dt=\boldsymbol{\tau}$ melalui beda hingga pusat.
+
+\section{Bahan dan Metode}
+\subsection{Asumsi dan Parameter Model}
+Gasing didekati sebagai benda tegar simetris dengan rotor berbentuk cakram pejal. Titik tumpu dianggap tetap, jarak titik tumpu ke pusat massa adalah $r$, dan sudut antara sumbu simetri dengan vertikal ke atas adalah $\theta$. Asumsi model adalah: (1) kecepatan sudut spin aksial $\omega_s$ konstan; (2) sudut kemiringan $\theta$ konstan; (3) gasing mengalami presesi teratur dengan laju $\Omega_p$; (4) gesekan dan hambatan udara diabaikan; dan (5) gerak nutasi diabaikan. Asumsi presesi cepat digunakan sebagai pendekatan tereduksi terhadap dinamika benda tegar yang lebih lengkap, sehingga hasil hanya berlaku pada rentang parameter yang sesuai \cite{sheheitli2018,provatidis2013}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.60\textwidth]{top_model.pdf}
+\caption{Diagram benda bebas gasing. Gaya berat pada pusat massa menghasilkan torsi terhadap pivot.}
+\label{fig:model}
+\end{figure}
+
+Untuk rotor cakram pejal, momen inersia terhadap sumbu simetri ($I_3$) dan terhadap salah satu diameter ($I_1$) adalah
+\begin{align}
+I_3 &= \frac{1}{2}mR^2, \label{eq:i3}\\
+I_1 &= \frac{1}{4}mR^2, \label{eq:i1}
+\end{align}
+dengan $m$ dalam kg, $R$ dalam m, dan momen inersia dalam kg m$^2$. Parameter simulasi ditampilkan pada Tabel~\ref{tab:param}. Nilai massa, radius, dan jarak pusat massa merupakan asumsi ilustratif, bukan hasil pengukuran.
+
+\begin{table}[htbp]
+\caption{Parameter simulasi.}
+\label{tab:param}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Parameter} & \textbf{Nilai} & \textbf{Satuan}\\
+\midrule
+Massa, $m$ & 0,200 & kg\\
+Radius rotor, $R$ & 0,060 & m\\
+Jarak pivot--pusat massa, $r$ & 0,040 & m\\
+Gravitasi, $g$ & 9,81 & m/s$^2$\\
+Momen inersia, $I_3$ & $3,60\times10^{-4}$ & kg m$^2$\\
+Momen inersia, $I_1$ & $1,80\times10^{-4}$ & kg m$^2$\\
+Kecepatan spin & 900--1800 & RPM\\
+Sudut kemiringan & 15--60 & derajat\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Torsi Gravitasi dan Pendekatan Presesi Putaran Cepat}
+Vektor satuan sepanjang sumbu simetri dinyatakan sebagai
+\begin{equation}
+\mathbf{n}(t)=\begin{bmatrix}
+\sin\theta\cos(\Omega_pt)\\
+\sin\theta\sin(\Omega_pt)\\
+\cos\theta
+\end{bmatrix}.
+\label{eq:axis}
+\end{equation}
+Posisi pusat massa relatif terhadap pivot adalah $\mathbf{r}=r\mathbf{n}$, sedangkan gaya berat adalah $\mathbf{F}=-mg\hat{\mathbf{z}}$. Torsi gravitasi menjadi
+\begin{equation}
+\boldsymbol{\tau}=\mathbf{r}\times\mathbf{F}
+=mgr\,\hat{\mathbf{z}}\times\mathbf{n},\qquad
+|\boldsymbol{\tau}|=mgr\sin\theta.
+\label{eq:torque}
+\end{equation}
+Untuk putaran cepat, momentum sudut didominasi komponen aksial sehingga
+\begin{equation}
+\mathbf{L}\approx I_3\omega_s\mathbf{n}.
+\label{eq:angularmomentum}
+\end{equation}
+Pada presesi teratur, $|d\mathbf{n}/dt|=\Omega_p\sin\theta$. Dengan demikian,
+\begin{equation}
+\left|\frac{d\mathbf{L}}{dt}\right|\approx I_3\omega_s\Omega_p\sin\theta.
+\label{eq:dLdt}
+\end{equation}
+Menggunakan hukum dinamika rotasi $|d\mathbf{L}/dt|=|\boldsymbol{\tau}|$ dan untuk $0<\theta<90^\circ$, faktor $\sin\theta$ dapat dieliminasi. Diperoleh pendekatan laju presesi
+\begin{equation}
+\boxed{\Omega_{p,\mathrm{fast}}\approx\frac{mgr}{I_3\omega_s}}.
+\label{eq:fast}
+\end{equation}
+Persamaan~(\ref{eq:fast}) memperlihatkan hubungan terbalik antara kecepatan spin dan laju presesi. Sudut kemiringan tidak muncul pada persamaan pendekatan karena faktor $\sin\theta$ muncul pada torsi dan laju perubahan arah momentum sudut.
+
+\subsection{Pembanding Analitik: Presesi Mantap}
+Pembanding yang mempertahankan inersia transversal diperoleh dari syarat presesi mantap gasing simetris. Untuk presesi dengan laju $\Omega_p$, momentum sudut ditulis
+\begin{equation}
+\mathbf{L}=I_1\Omega_p\hat{\mathbf{z}}+
+\left(I_3\omega_s-I_1\Omega_p\cos\theta\right)\mathbf{n}.
+\label{eq:fullL}
+\end{equation}
+Karena komponen sepanjang $\hat{\mathbf{z}}$ tidak berubah arahnya, turunan waktu momentum sudut menghasilkan
+\begin{equation}
+\frac{d\mathbf{L}}{dt}=\Omega_p\left(I_3\omega_s-I_1\Omega_p\cos\theta\right)
+\hat{\mathbf{z}}\times\mathbf{n}.
+\label{eq:full_dL}
+\end{equation}
+Dengan menyamakan Persamaan~(\ref{eq:full_dL}) dan torsi pada Persamaan~(\ref{eq:torque}), diperoleh
+\begin{equation}
+I_1\Omega_p^2\cos\theta-I_3\omega_s\Omega_p+mgr=0.
+\label{eq:quadratic}
+\end{equation}
+Akar lambat persamaan tersebut adalah
+\begin{equation}
+\Omega_{p,\mathrm{slow}}=
+\frac{2mgr}{I_3\omega_s+\sqrt{(I_3\omega_s)^2-4I_1mgr\cos\theta}}.
+\label{eq:slowroot}
+\end{equation}
+Akar lambat digunakan sebagai pembanding analitik. Pendekatan pada Persamaan~(\ref{eq:fast}) diperoleh ketika suku inersia transversal pada Persamaan~(\ref{eq:quadratic}) relatif kecil. Oleh karena itu, sedikit perbedaan antara kedua hasil diharapkan, khususnya pada kecepatan spin yang lebih rendah.
+
+\subsection{Energi Mekanik}
+Tanpa nutasi, energi kinetik rotasi pada model ini terdiri atas komponen spin pada sumbu simetri dan komponen akibat gerak presesi:
+\begin{equation}
+K=\frac{1}{2}I_3\omega_s^2+
+\frac{1}{2}I_1(\Omega_p\sin\theta)^2.
+\label{eq:kinetic}
+\end{equation}
+Dengan tinggi pusat massa $r\cos\theta$ relatif terhadap pivot, energi potensial gravitasi adalah
+\begin{equation}
+U=mgr\cos\theta.
+\label{eq:potential}
+\end{equation}
+Energi mekanik total model menjadi
+\begin{equation}
+\boxed{E=\frac{1}{2}I_3\omega_s^2+
+\frac{1}{2}I_1(\Omega_p\sin\theta)^2+mgr\cos\theta.}
+\label{eq:energy}
+\end{equation}
+Pada simulasi ideal, $\omega_s$, $\Omega_p$, dan $\theta$ dipertahankan konstan. Dengan demikian, $E$ juga konstan. Hal ini merupakan konsekuensi asumsi model tanpa disipasi, bukan klaim bahwa energi gasing nyata selalu terjaga.
+
+\subsection{Algoritma dan Verifikasi Numerik}
+Program Python melakukan langkah berikut: (1) mengubah RPM menjadi rad/s; (2) menghitung $I_1$ dan $I_3$; (3) menghitung laju presesi pendekatan serta akar lambat; (4) memvariasikan kecepatan spin dan sudut secara terpisah; (5) menghitung komponen energi terhadap waktu; dan (6) mengekspor data ke CSV. Data CSV digunakan untuk menghasilkan grafik. Rantai pengukuran yang disarankan untuk validasi eksperimen lanjutan ditunjukkan pada Gambar~\ref{fig:chain}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{measurement_chain.pdf}
+\caption{Rantai pengukuran dan pengolahan data yang disarankan untuk eksperimen lanjutan. Rantai ini merupakan rancangan pengukuran, bukan eksperimen yang telah dilakukan.}
+\label{fig:chain}
+\end{figure}
+
+Verifikasi numerik dilakukan dengan beda hingga pusat untuk mengestimasi $d\mathbf{L}/dt$ dari data vektor momentum sudut. Residual relatif didefinisikan sebagai
+\begin{equation}
+\epsilon_\tau=\frac{\left|\left(d\mathbf{L}/dt\right)_{\!\mathrm{num}}-\boldsymbol{\tau}_{\!\mathrm{ana}}\right|}
+{|\boldsymbol{\tau}_{\!\mathrm{ana}}|}.
+\label{eq:error}
+\end{equation}
+Uji penghalusan langkah waktu digunakan untuk memeriksa apakah residual menurun sesuai galat pemotongan beda hingga pusat yang berorde $O(\Delta t^2)$. Uji ini merupakan pemeriksaan konsistensi implementasi, bukan galat terhadap pengukuran eksperimen.
+
+\section{Hasil}
+\subsection{Pengaruh Kecepatan Putar}
+Simulasi numerik pertama mempertahankan sudut kemiringan pada 30 derajat dan memvariasikan kecepatan putar dari 900 hingga 1800 RPM. Hasil pada Tabel~\ref{tab:spin} memperlihatkan bahwa ketika kecepatan spin meningkat dua kali lipat, laju presesi pendekatan menurun menjadi setengahnya, sesuai Persamaan~(\ref{eq:fast}).
+
+\begin{table}[htbp]
+\caption{Pengaruh kecepatan putar pada sudut 30 derajat.}
+\label{tab:spin}
+\centering\small
+\begin{tabular}{rccc}
+\toprule
+\textbf{RPM} & $\boldsymbol{\omega_s}$ (rad/s) & $\boldsymbol{\Omega_{p,fast}}$ (rad/s) & $\boldsymbol{\Omega_{p,slow}}$ (rad/s)\\
+\midrule
+900 & 94,2478 & 2,3131 & 2,3382\\
+1200 & 125,6637 & 1,7348 & 1,7453\\
+1500 & 157,0796 & 1,3878 & 1,3932\\
+1800 & 188,4956 & 1,1565 & 1,1596\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{precession_vs_spin.pdf}
+\caption{Laju presesi terhadap kecepatan spin. Akar lambat menjadi pembanding analitik terhadap pendekatan putaran cepat.}
+\label{fig:spin}
+\end{figure}
+
+\subsection{Pengaruh Sudut Kemiringan}
+Simulasi kedua mempertahankan kecepatan spin pada 1200 RPM dan memvariasikan sudut kemiringan. Torsi gravitasi mengikuti $\tau=mgr\sin\theta$. Untuk sudut 15, 30, 45, dan 60 derajat, torsi masing-masing adalah 0,02031; 0,03924; 0,05549; dan 0,06797 N m. Pada pendekatan putaran cepat, laju presesi tetap 1,7348 rad/s. Akar lambat pembanding sedikit berubah karena Persamaan~(\ref{eq:quadratic}) memuat $\cos\theta$. Nilai perbandingan disajikan pada Tabel~\ref{tab:tilt}.
+
+\begin{table}[htbp]
+\caption{Pengaruh sudut kemiringan pada 1200 RPM.}
+\label{tab:tilt}
+\centering\small
+\begin{tabular}{rccc}
+\toprule
+\textbf{Sudut (derajat)} & \textbf{Torsi (N m)} & $\boldsymbol{\Omega_{p,fast}}$ (rad/s) & $\boldsymbol{\Omega_{p,slow}}$ (rad/s)\\
+\midrule
+15 & 0,02031 & 1,7348 & 1,7465\\
+30 & 0,03924 & 1,7348 & 1,7453\\
+45 & 0,05549 & 1,7348 & 1,7433\\
+60 & 0,06797 & 1,7348 & 1,7408\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{torque_vs_tilt.pdf}
+\caption{Torsi gravitasi terhadap sudut kemiringan pada parameter massa dan geometri tetap.}
+\label{fig:tilt}
+\end{figure}
+
+\subsection{Kekekalan Energi}
+Pada kondisi acuan 1200 RPM dan 30 derajat, energi kinetik spin sebesar 2,84245 J, energi kinetik presesi sebesar 0,0000677 J, energi potensial sebesar 0,06797 J, dan energi mekanik total sebesar 2,91048 J. Komponen energi tidak berubah sepanjang interval simulasi 10 s karena semua variabel keadaan model dipertahankan konstan. Energi kinetik spin menjadi komponen terbesar, sedangkan energi kinetik presesi relatif kecil untuk parameter yang dipilih.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{energy_vs_time.pdf}
+\caption{Komponen energi dan energi mekanik total terhadap waktu pada model ideal.}
+\label{fig:energy}
+\end{figure}
+
+\subsection{Verifikasi Numerik}
+Pada kondisi acuan, residual relatif beda hingga pusat bernilai sekitar $5,02\times10^{-7}$ untuk langkah waktu 0,001 s. Ketika langkah waktu dibagi dua, residual turun menjadi sekitar $1,25\times10^{-7}$. Penurunan mendekati faktor empat ini konsisten dengan galat pemotongan orde dua. Tabel~\ref{tab:verify} merangkum hasil uji.
+
+\begin{table}[htbp]
+\caption{Konvergensi residual verifikasi torsi.}
+\label{tab:verify}
+\centering
+\begin{tabular}{cc}
+\toprule
+\textbf{$\Delta t$ (s)} & \textbf{Residual relatif maksimum}\\
+\midrule
+0,0200 & $2,0062\times10^{-4}$\\
+0,0100 & $5,0157\times10^{-5}$\\
+0,0050 & $1,2540\times10^{-5}$\\
+0,0020 & $2,0063\times10^{-6}$\\
+0,0010 & $5,0158\times10^{-7}$\\
+0,0005 & $1,2540\times10^{-7}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pembahasan}
+Hasil variasi kecepatan putar menunjukkan bahwa momentum sudut spin yang lebih besar membuat sumbu gasing memerlukan laju presesi lebih rendah untuk memenuhi hubungan torsi dan perubahan momentum sudut. Kecenderungan ini konsisten dengan kerangka dinamika gasing dan giroskop yang dikaji pada model benda tegar terdahulu \cite{sheheitli2018,provatidis2013}. Hasil variasi sudut memperlihatkan bahwa torsi bertambah mengikuti sinus sudut, sedangkan laju presesi pendekatan tidak berubah. Kesimpulan terakhir hanya berlaku pada pendekatan putaran cepat, bukan untuk seluruh kondisi gerak gasing.
+
+Pembanding akar lambat menunjukkan bahwa model utama cukup dekat dengan bentuk presesi mantap yang mempertahankan inersia transversal. Pada 1200 RPM dan 30 derajat, akar lambat sebesar 1,7453 rad/s, sekitar 0,60\% lebih tinggi daripada pendekatan 1,7348 rad/s. Selisih relatif berkurang dari sekitar 1,07\% pada 900 RPM menjadi 0,27\% pada 1800 RPM. Hasil ini memperlihatkan bahwa asumsi dominasi momentum sudut spin semakin sesuai ketika kecepatan putar bertambah.
+
+Kekekalan energi perlu ditafsirkan dengan hati-hati. Pada model ini tidak ada mekanisme yang dapat mengubah spin rate atau sudut kemiringan; karena itu, semua komponen energi konstan secara konstruksi matematis. Pada gasing nyata, gesekan titik kontak dan hambatan udara dapat mengubah energi mekanik serta sudut kemiringan. Pengaruh gesekan terhadap gerak gasing telah dibahas oleh Braams \cite{braams1952}. Dengan demikian, grafik energi pada penelitian ini berfungsi memeriksa konsistensi neraca energi model ideal, bukan memprediksi lama gasing nyata dapat berputar.
+
+Verifikasi beda hingga pusat menguji hubungan $d\mathbf{L}/dt=\boldsymbol{\tau}$ untuk kinematika presesi yang dibangun dari pendekatan putaran cepat. Penurunan residual ketika $\Delta t$ diperkecil menunjukkan bahwa implementasi numerik konsisten dengan relasi analitik yang digunakan. Namun, residual yang kecil tidak membuktikan bahwa model mendeskripsikan gasing nyata secara lengkap. Pengujian validasi fisik memerlukan data eksperimen independen dan sensor yang dikalibrasi. Penelitian kalibrasi IMU dan giroskop MEMS menunjukkan pentingnya mengidentifikasi bias, faktor skala, serta kesalahan pemasangan sensor sebelum data laju sudut digunakan sebagai pembanding \cite{guner2023,valles2023}.
+
+\subsection{Analisis Sensitivitas Parameter}
+Untuk rotor cakram pejal, substitusi $I_3=\tfrac{1}{2}mR^2$ ke Persamaan~(\ref{eq:fast}) menghasilkan
+\begin{equation}
+\Omega_{p,\mathrm{fast}}=\frac{2gr}{R^2\omega_s}.
+\label{eq:sensitivity}
+\end{equation}
+Persamaan ini menunjukkan bahwa massa rotor saling menghilangkan pada pendekatan tersebut. Perubahan kecil parameter dapat diperkirakan melalui diferensial relatif
+\begin{equation}
+\frac{d\Omega_p}{\Omega_p}\approx
+\frac{dg}{g}+\frac{dr}{r}-2\frac{dR}{R}-\frac{d\omega_s}{\omega_s}.
+\label{eq:relative_sensitivity}
+\end{equation}
+Jika ketidakpastian masukan saling bebas, ketidakpastian relatif laju presesi dapat diperkirakan dengan
+\begin{equation}
+\left(\frac{u_{\Omega_p}}{\Omega_p}\right)^2\approx
+\left(\frac{u_g}{g}\right)^2+\left(\frac{u_r}{r}\right)^2+
+4\left(\frac{u_R}{R}\right)^2+\left(\frac{u_{\omega_s}}{\omega_s}\right)^2.
+\label{eq:uncertainty}
+\end{equation}
+Dengan demikian, ketidakpastian radius rotor memberi kontribusi dua kali lipat terhadap galat relatif dibandingkan ketidakpastian relatif radius itu sendiri, sedangkan ketidakpastian kecepatan spin memengaruhi laju presesi secara linier. Nilai numerik ketidakpastian tidak dihitung karena spesifikasi instrumen dan data pengukuran belum tersedia. Persamaan ini dapat digunakan ketika parameter fisik diukur pada tahap eksperimen.
+
+\subsection{Rantai Pengukuran dan Batas Instrumentasi}
+Apabila model diuji menggunakan gasing fisik, laju presesi eksperimen dapat diperoleh dari periode satu putaran sumbu, yaitu
+\begin{equation}
+\Omega_{p,\mathrm{exp}}=\frac{2\pi}{T_p},
+\label{eq:experimental_precession}
+\end{equation}
+dengan $T_p$ adalah periode presesi dalam sekon. Pengukuran ini dapat dibandingkan dengan Persamaan~(\ref{eq:fast}) dan Persamaan~(\ref{eq:slowroot}). Instrumen yang disarankan serta batas pengukuran utamanya dirangkum pada Tabel~\ref{tab:instrument}.
+
+\begin{table}[htbp]
+\caption{Instrumen yang disarankan untuk validasi eksperimen.}
+\label{tab:instrument}
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.19\textwidth}p{0.23\textwidth}Y@{}}
+\toprule
+\textbf{Besaran} & \textbf{Instrumen} & \textbf{Batas yang perlu diperiksa}\\
+\midrule
+Kecepatan spin & Tachometer optik & Keselarasan sensor, kestabilan pantulan, dan resolusi RPM.\\
+Sudut kemiringan & Inclinometer digital & Kesalahan nol, posisi pemasangan, dan kalibrasi sudut.\\
+Massa dan geometri & Timbangan dan jangka sorong & Resolusi alat, titik referensi panjang, dan penentuan pusat massa.\\
+Periode presesi & Kamera/video & Frame rate, ketepatan cap waktu, dan pelacakan sumbu gasing.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Pada pengambilan video, sumbu gasing perlu dilacak dari tampak atas agar perubahan azimut dapat ditentukan. Periode $T_p$ sebaiknya dihitung dari beberapa putaran, bukan hanya satu interval, untuk mengurangi pengaruh ketidakpastian pemilihan bingkai. Pembacaan spin rate, sudut, massa, dan dimensi perlu diulang. Resolusi serta prosedur kalibrasi alat yang benar-benar dipakai harus dicatat. Kalibrasi sensor laju sudut merupakan langkah penting karena bias, faktor skala, dan kesalahan pemasangan dapat memengaruhi hasil pengukuran \cite{guner2023,valles2023}. Karena eksperimen belum dilakukan pada penelitian ini, nilai ketidakpastian alat tidak diasumsikan atau ditambahkan ke hasil simulasi.
+
+\subsection{Keterulangan Perhitungan dan Batas Model}
+Nilai awal dan rentang variasi disimpan pada bagian konfigurasi \texttt{simulation.py}. Program menghitung parameter dalam satuan SI, lalu menghasilkan lima berkas CSV: variasi spin, variasi sudut, riwayat energi, residual verifikasi, dan daftar parameter. Struktur ini memisahkan perhitungan dari visualisasi sehingga angka pada tabel dapat diperiksa tanpa membaca kode grafik. Skrip Gnuplot membaca CSV tersebut dan menghasilkan berkas PDF untuk tiap grafik. PDF/PNG grafik yang disertakan di dalam paket ini telah dibuat dari data hasil Python agar naskah dapat langsung dikompilasi. Skrip Gnuplot juga disertakan untuk regenerasi grafik dengan Gnuplot pada komputer yang memiliki program tersebut.
+
+Keterbatasan utama penelitian adalah penggunaan bentuk cakram pejal untuk distribusi massa, pivot ideal, spin rate konstan, sudut konstan, serta pengabaian gesekan, hambatan udara, dan nutasi. Model tidak menyelesaikan persamaan Euler secara penuh. Pengaruh gesekan pada gasing dapat mengubah evolusi orientasi dan gerak, sehingga asumsi tanpa disipasi perlu dipandang sebagai batas model ideal \cite{braams1952}. Model ini tidak ditujukan untuk menggambarkan gasing yang spin-nya telah melambat atau menunjukkan nutasi nyata.
+
+\section{Kesimpulan}
+Simulasi memperlihatkan bahwa pada pendekatan presesi putaran cepat, laju presesi berbanding terbalik dengan kecepatan spin. Pada sudut 30 derajat, peningkatan kecepatan dari 900 menjadi 1800 RPM menurunkan laju presesi dari 2,3131 menjadi 1,1565 rad/s. Pada 1200 RPM, peningkatan sudut dari 15 menjadi 60 derajat menaikkan torsi dari 0,02031 menjadi 0,06797 N m, sedangkan laju presesi pendekatan tetap. Energi mekanik konstan karena model mempertahankan spin rate dan sudut serta mengabaikan disipasi. Perbandingan akar lambat analitik dan uji beda hingga pusat memberi pemeriksaan internal terhadap model dan implementasinya. Hasil ini tidak dapat dianggap sebagai validasi eksperimental.
+
+Pekerjaan selanjutnya adalah mengukur parameter gasing fisik, membandingkan periode presesi hasil video dengan prediksi, memperhitungkan ketidakpastian instrumen, serta menambahkan gesekan dan hambatan udara. Model yang lebih lengkap juga dapat mengintegrasikan persamaan Euler untuk mempelajari nutasi dan perubahan energi selama gasing melambat.
+
+\section*{Author Contributions}
+S.A.R. dan M.D.A. berkontribusi dalam penyusunan naskah ini. Rincian peran berdasarkan taksonomi CRediT (konseptualisasi, metodologi, perangkat lunak, validasi, analisis formal, investigasi, sumber daya, kurasi data, penulisan draf awal, peninjauan dan penyuntingan, visualisasi, supervisi, administrasi proyek, dan pendanaan) perlu disesuaikan dengan kontribusi aktual masing-masing penulis. Kedua penulis telah membaca dan menyetujui naskah akhir.
+
+\section*{Funding}
+Penelitian/tugas ini tidak menerima pendanaan eksternal.
+
+\section*{Institutional Review Board Statement}
+Tidak berlaku. Penelitian ini merupakan pemodelan dan simulasi numerik yang tidak melibatkan manusia atau hewan.
+
+\section*{Informed Consent Statement}
+Tidak berlaku.
+
+\section*{Data Availability Statement}
+Seluruh data numerik (CSV), kode simulasi Python, skrip Gnuplot, serta grafik yang mendukung hasil penelitian disertakan dalam paket berkas pendukung naskah ini.
+
+\section*{Acknowledgments}
+Penulis mengakui penggunaan ChatGPT (OpenAI) untuk membantu penataan ulang naskah, pemeriksaan kode, dan penyiapan berkas simulasi serta visualisasi. Penulis tetap bertanggung jawab untuk memeriksa, memvalidasi, dan menyetujui seluruh isi naskah dan hasil perhitungan. Pernyataan ini perlu disesuaikan dengan kebijakan akademik institusi.
+
+\section*{Conflicts of Interest}
+Penulis menyatakan tidak terdapat konflik kepentingan.
+
+\section*{Abbreviations}
+\begin{tabular}{ll}
+IMU & Inertial Measurement Unit\\
+MEMS & Micro-Electro-Mechanical Systems\\
+RPM & Revolutions per minute\\
+SI & International System of Units
+\end{tabular}
+
+\begin{thebibliography}{99}
+\bibitem{sheheitli2018}
+Sheheitli, H.; Touma, J.R. On the dynamics of a spinning top under the influence of rotation: Resonant relative equilibrium states. \textit{Commun. Nonlinear Sci. Numer. Simul.} \textbf{2018}, \textit{59}, 424--436. \doi{10.1016/j.cnsns.2017.11.032}.
+
+\bibitem{provatidis2013}
+Provatidis, C.G. Forced precession in a spinning wheel supported on a rotating pivot. \textit{Mech. Res. Commun.} \textbf{2013}, \textit{52}, 46--51. \doi{10.1016/j.mechrescom.2013.05.008}.
+
+\bibitem{braams1952}
+Braams, C.M. On the influence of friction on the motion of a top. \textit{Physica} \textbf{1952}, \textit{18}, 503--514. \doi{10.1016/S0031-8914(52)80051-5}.
+
+\bibitem{guner2023}
+Guner, U.; Dasdemir, J. Novel self-calibration method for IMU using distributed inertial sensors. \textit{IEEE Sens. J.} \textbf{2023}, \textit{23}, 1527--1540. \doi{10.1109/JSEN.2022.3227341}.
+
+\bibitem{valles2023}
+Valles, A.E.; Alva, V.R.; Belokonov, I. Calibration method of MEMS gyroscopes using a robot manipulator. \textit{IEEE Aerosp. Electron. Syst. Mag.} \textbf{2023}, \textit{38}, 20--27. \doi{10.1109/MAES.2022.3232728}.
+\end{thebibliography}
+
+\end{document}
